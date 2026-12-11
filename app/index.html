@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>GroundBible — 한눈에 읽는 성경</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="GroundBible" />
+  <meta name="theme-color" content="#F3EAD8" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="theme-sepia">
+  <div id="appRoot">
+    <!-- iOS Safari Install Guide Banner (shown only on iPhone/iPad Safari before Home Screen install) -->
+    <div id="iosInstallBanner">
+      <span>📱 아이폰 앱처럼 쓰기: 하단 공유(⬆) → <strong>홈 화면에 추가</strong></span>
+      <button id="btnDismissIosTip" type="button">닫기</button>
+    </div>
+
+    <div id="readerPane">
+      <!-- Slim Top Header + Quick-Jump Chip Strip -->
+      <header id="topBar">
+        <div class="top-row">
+          <button id="locBtn" type="button">
+            <span id="locTitle">창세기 1:1 ▾</span>
+            <span id="locSub">🇰🇷 개역한글 · 66권</span>
+          </button>
+          <button id="btnTopSearch" class="top-pill" type="button">검색</button>
+          <button id="btnTopTts" class="top-pill" type="button">듣기</button>
+        </div>
+        <div id="topChipStrip"></div>
+        <div class="progress-track"><div id="progressFill"></div></div>
+      </header>
+
+      <button id="exitFullBtn" type="button">전체화면 종료</button>
+
+      <!-- Main Bible Reader Viewport -->
+      <main id="streamViewport"></main>
+
+      <!-- Symmetric Bottom Corner Action Pills -->
+      <button id="btnAiAsk" class="corner-fab" type="button">물어보기</button>
+      <button id="btnNextVerse" class="corner-fab" type="button">다음 절 ↓</button>
+
+      <!-- Bottom Cognitive Control Dock -->
+      <nav id="bottomDock">
+        <button id="btnFontDec" class="dock-btn" type="button">가-</button>
+        <span id="dockFontVal">64</span>
+        <button id="btnFontInc" class="dock-btn" type="button">가+</button>
+        <button id="btnLang" class="dock-btn" type="button">한글</button>
+        <button id="btnFlow" class="dock-btn" type="button">스크롤 ↓</button>
+        <button id="btnMusic" class="dock-btn" type="button">음악</button>
+        <button id="btnNotes" class="dock-btn" type="button">노트</button>
+        <button id="btnFullscreen" class="dock-btn" type="button">전체화면</button>
+        <button id="btnTheme" class="dock-btn" type="button">세피아</button>
+        <button id="btnFontFam" class="dock-btn" type="button">고딕</button>
+        <button id="btnLine" class="dock-btn" type="button">줄·최적</button>
+      </nav>
+
+      <div id="zoomBadge">64</div>
+    </div>
+
+    <!-- Hidden Pull-Up Split Notes & Bookmarks Pane -->
+    <section id="studySplitPane">
+      <div id="splitDragHandle"></div>
+      <div class="study-bar">
+        <button id="tabStudyNotes" class="study-tab active" type="button">노트</button>
+        <button id="tabStudyBookmarks" class="study-tab" type="button">책갈피</button>
+        <div style="flex:1"></div>
+        <button id="btnInsertVerse" class="study-act" type="button">+ 현재 구절</button>
+        <button id="btnExportNotes" class="study-act" type="button">내보내기</button>
+        <button id="btnCloseStudy" class="study-act" type="button">닫기</button>
+      </div>
+      <textarea id="noteEditor" placeholder="말씀을 읽으며 떠오른 생각이나 기도를 적어보세요.&#10;상단 '+ 현재 구절'을 누르면 보고 있는 말씀이 바로 기록됩니다."></textarea>
+      <div id="bookmarksList"></div>
+    </section>
+  </div>
+
+  <!-- 66-Book & Multi-Chapter / Search Drawer Modal -->
+  <div id="drawerModal" class="modal-scrim">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>성경 66권 · 구절 검색</h3>
+        <button class="modal-close" data-close="drawerModal" type="button">닫기</button>
+      </div>
+      <div class="tab-row">
+        <button id="drawerTab66" class="tab-pill active" type="button">성경 66권</button>
+        <button id="drawerTabSearch" class="tab-pill" type="button">구절 · 키워드 검색</button>
+      </div>
+
+      <div id="drawerPane66" class="modal-scroll">
+        <div id="bookView">
+          <div class="tab-row">
+            <button id="btnOT" class="tab-pill active" type="button">구약 39권</button>
+            <button id="btnNT" class="tab-pill" type="button">신약 27권</button>
+          </div>
+          <div id="bookGrid" class="book-grid"></div>
+        </div>
+        <div id="chapterView" style="display:none">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+            <button id="btnBackBooks" class="modal-close" type="button">← 66권</button>
+            <strong id="chViewTitle" style="font-size:16px;flex:1"></strong>
+            <button id="btnSelectAllCh" class="modal-close" type="button">전체 선택</button>
+          </div>
+          <small style="color:var(--muted);display:block;margin-bottom:6px;">
+            장을 한 번 탭하면 바로 선택됩니다. 여러 장·여러 책을 골라 한 번에 이어 읽으세요.
+          </small>
+          <div id="chapterGrid" class="ch-grid"></div>
+        </div>
+      </div>
+
+      <div id="drawerPaneSearch" class="modal-scroll" style="display:none">
+        <div class="input-row">
+          <input id="searchInput" class="text-input" type="search" placeholder="예: 마 12:1-21, 막 2-3장, 눅 6:12-19 / 사랑" />
+          <button id="btnRunSearch" class="btn-primary" type="button">바로읽기</button>
+        </div>
+        <div id="searchExamples">
+          <button class="example-chip" data-q="마 12:1-21, 막 2-3장, 눅 6:12-19" type="button">
+            <strong>마 12:1-21 · 막 2-3장 · 눅 6:12-19</strong>
+            <small>여러 구절을 한 번에 묶고 상단 칩으로 원탭 바로가기</small>
+          </button>
+          <button class="example-chip" data-q="시편 23편, 로마서 8장" type="button">
+            <strong>시편 23편 · 로마서 8장</strong>
+            <small>구약과 신약을 하나의 스트림으로 이어읽기</small>
+          </button>
+          <button class="example-chip" data-q="평안" type="button">
+            <strong>평안</strong>
+            <small>성경 66권 31,103절 오프라인 키워드 검색</small>
+          </button>
+          <button class="example-chip" data-q="사랑" type="button">
+            <strong>사랑</strong>
+            <small>사랑·긍휼 핵심 구절 모아 읽기</small>
+          </button>
+        </div>
+      </div>
+
+      <div id="stickyPickBar" class="sticky-pick-bar">
+        <span id="pickSummaryText"></span>
+        <button id="btnPickClear" class="modal-close" type="button">초기화</button>
+        <button id="btnPickGo" class="btn-primary" type="button">이어읽기 ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5-Track Sacred Cathedral & Film Music Picker Modal -->
+  <div id="musicModal" class="modal-scrim">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>🎵 거룩한 성당 · 영화 배경음악</h3>
+        <button class="modal-close" data-close="musicModal" type="button">닫기</button>
+      </div>
+      <div id="musicTrackList" class="modal-scroll"></div>
+      <div class="vol-box">
+        <strong style="font-size:12.5px;color:var(--muted);">배경음 크기</strong>
+        <input id="musicVolSlider" type="range" min="0" max="100" value="62" />
+        <strong id="musicVolPct" style="min-width:38px;text-align:right;color:var(--accent);">62%</strong>
+      </div>
+      <button id="btnMusicPlayToggle" class="btn-primary" style="width:100%;padding:12px;" type="button">음악 켜기 ▶</button>
+    </div>
+  </div>
+
+  <!-- Instant Bible AI Q&A Sheet -->
+  <div id="aiModal" class="modal-scrim">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>성경 AI 즉시 질문</h3>
+        <button class="modal-close" data-close="aiModal" type="button">닫기</button>
+      </div>
+      <div class="input-row">
+        <input id="aiInput" class="text-input" type="text" placeholder="궁금한 걸 물어보세요 (예: 유월절이 뭐야?)" />
+        <button id="btnAiSend" class="btn-primary" type="button">질문</button>
+      </div>
+      <div id="aiQuickChips" class="banner-chips" style="margin-bottom:10px;"></div>
+      <div id="aiAnswer" class="modal-scroll ai-answer-box">읽고 있는 말씀에서 궁금한 용어나 인물을 입력해 보세요.</div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
